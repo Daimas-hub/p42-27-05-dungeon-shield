@@ -1,4 +1,4 @@
-// Игрок: где стоит, сколько у него здоровья и золота, что в руках и в сумке.
+// Игрок: где стоит, сколько у него здоровья и золота, что в руках, что надето и что в сумке.
 
 public class Player
 {
@@ -10,6 +10,7 @@ public class Player
     public int Health { get; private set; }
     public int Gold { get; private set; }
     public Item Weapon { get; private set; }    // оружие в руках; null — оружия нет
+    public Item Shield { get; private set; }    // НОВОЕ: надетая броня; null — брони нет
     public Inventory Bag { get; }               // сумка с предметами
 
     public Player(int x, int y)
@@ -31,6 +32,18 @@ public class Player
             if (Weapon == null)
                 return BaseAttack;
             return BaseAttack + Weapon.Power;
+        }
+    }
+
+    // НОВОЕ
+    // Броня игрока: сила надетого щита. Без щита — 0.
+    public int Armor
+    {
+        get
+        {
+            if (Shield == null)
+                return 0;
+            return Shield.Power;
         }
     }
 
@@ -75,5 +88,12 @@ public class Player
     public void Equip(Item weapon)
     {
         Weapon = weapon;
+    }
+
+    // НОВОЕ
+    // Надевает броню. Оружие в руках не меняется.
+    public void EquipArmor(Item armor)
+    {
+        Shield = armor;
     }
 }
