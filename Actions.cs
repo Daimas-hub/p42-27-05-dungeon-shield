@@ -3,11 +3,15 @@
 
 public static class Actions
 {
+    // Урон от ловушки.
+    const int TrapDamage = 3;   // НОВОЕ
+
     // Шаг на соседнюю клетку: dx и dy — на сколько меняются x и y (например, шаг вправо — dx = 1, dy = 0).
     //   — в стену пройти нельзя;
     //   — если на клетке живой монстр, игрок не идёт, а бьёт его;
     //   — в выход без ключа пройти нельзя;
     //   — если на клетке лежит предмет, игрок подбирает его;
+    //   — если игрок встал на ловушку, он теряет 3 HP;
     //   — если игрок встал на выход, игра выиграна.
     public static string Move(Game game, int dx, int dy)
     {
@@ -28,6 +32,13 @@ public static class Actions
 
         player.MoveTo(newX, newY);
         string message = "Вы перешли на клетку (" + newX + ", " + newY + ").";
+
+        // НОВОЕ: ловушка срабатывает каждый раз, когда игрок шагает на её клетку
+        if (game.Map.IsTrap(newX, newY))
+        {
+            player.TakeDamage(TrapDamage);
+            message += " Ловушка! -" + TrapDamage + " HP.";
+        }
 
         FloorItem loot = game.FindLootAt(newX, newY);
         if (loot != null)
@@ -56,11 +67,12 @@ public static class Actions
     // первый предмет в сумке — номер 1, второй — номер 2 и так далее.
     //   — зелье лечит и исчезает из сумки;
     //   — оружие игрок берёт в руки; оружие, которое было в руках, возвращается в сумку;
+    //   — броню (щит) игрок надевает; броня, которая была на нём, возвращается в сумку;
     //   — ключ использовать нельзя: он сам сработает на выходе.
     public static string UseItem(Game game, int number)
     {
         Player player = game.Player;
-        int index = number - 1;                 // в массиве счёт с 0, а игрок считает с 1
+        int index = number - 1;
 
         Item item = player.Bag.Get(index);
         if (item == null)
@@ -81,6 +93,17 @@ public static class Actions
             if (old != null)
                 player.Bag.Add(old);
             return "Вы взяли в руки: " + item.Name + ". Атака: " + player.Attack + ".";
+        }
+
+        // НОВОЕ: щит надевается так же, как оружие берётся в руки
+        if (item.Kind == Item.Armor)
+        {
+            Item old = player.Shield;
+            player.Bag.RemoveAt(index);
+            player.EquipArmor(item);
+            if (old != null)
+                player.Bag.Add(old);
+            return "Вы надели: " + item.Name + ". Броня: " + player.Armor + ".";
         }
 
         return item.Name + ": этот предмет нельзя использовать.";
